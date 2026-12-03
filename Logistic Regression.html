@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Logistic Regression Explained: A Simple Guide</title>
+<meta name="description" content="Learn how logistic regression works, when to use it, and how to build a model in Python. A clear, practical guide with real examples, tips, and quick FAQs.">
+<meta property="og:title" content="Logistic Regression Explained: A Simple Guide">
+<meta property="og:description" content="Learn how logistic regression works, when to use it, and how to build a model in Python.">
+<meta property="og:type" content="article">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Logistic Regression Explained: A Simple Guide","inLanguage":"en"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f7fc;--fg:#1c2233;--muted:#5d667a;--accent:#4f46e5;--accent2:#06b6d4;--card:#fff;--soft:#eceefb;--line:#e1e4f2;--code:#12162a;--codefg:#e8eaf6;--shadow:0 8px 28px rgba(40,50,120,.09);box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1120;--fg:#e9ebf5;--muted:#9aa2bd;--accent:#8b8cff;--accent2:#35d3ee;--card:#171b30;--soft:#1e2340;--line:#2a3050;--code:#090b17;--shadow:0 8px 28px rgba(0,0,0,.4)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e1120;--fg:#e9ebf5;--muted:#9aa2bd;--accent:#8b8cff;--accent2:#35d3ee;--card:#171b30;--soft:#1e2340;--line:#2a3050;--code:#090b17;--shadow:0 8px 28px rgba(0,0,0,.4)}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 17.5px/1.75 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#bar{position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));z-index:20}
+.hero{background:radial-gradient(circle at 85% 10%,rgba(6,182,212,.55),transparent 45%),linear-gradient(135deg,#4338ca,#7c3aed 60%,#a855f7);color:#fff;padding:calc(64px + env(safe-area-inset-top,0px)) 20px 72px;border-radius:0 0 36px 36px}
+.hero .wrap{max-width:760px;margin:0 auto}
+.badge{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:4px 14px;border-radius:99px;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.hero h1{font-size:clamp(2rem,6vw,3.3rem);line-height:1.12;font-weight:800;margin:.5em 0 .4em}
+.hero p{margin:0 0 1.2em;font-size:1.1rem;opacity:.92}
+.chips span{display:inline-block;background:rgba(255,255,255,.16);border-radius:99px;padding:4px 14px;margin:0 6px 6px 0;font-size:.85rem}
+main{max-width:760px;margin:0 auto;padding:36px 20px 64px}
+main>p:first-of-type{font-size:1.15rem;color:var(--muted)}
+h2,h3{line-height:1.25;font-weight:800}
+h2{font-size:1.75rem;margin:2.4em 0 .6em}
+h2::before{content:"";display:block;width:46px;height:5px;border-radius:5px;background:linear-gradient(90deg,var(--accent),var(--accent2));margin-bottom:.55em}
+h3{font-size:1.2rem;margin:1.7em 0 .4em;color:var(--accent)}
+a{color:var(--accent)}
+code{background:var(--soft);color:var(--accent);padding:.12em .4em;border-radius:6px;font:.86em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code);color:var(--codefg);padding:20px;border-radius:14px;overflow-x:auto;font-size:.85rem;line-height:1.6;box-shadow:var(--shadow);border:1px solid var(--line)}
+pre code{background:none;color:inherit;padding:0}
+main ul,main ol{list-style:none;padding:0}
+main ul>li,main ol>li{position:relative;padding-left:1.7em;margin:.5em 0}
+main ul>li::before{content:"";position:absolute;left:.15em;top:.72em;width:.55em;height:.55em;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+main ol{counter-reset:n}
+main ol>li{counter-increment:n;padding-left:2.5em}
+main ol>li::before{content:counter(n);position:absolute;left:0;top:.2em;width:1.75em;height:1.75em;border-radius:50%;background:var(--accent);color:#fff;font:700 .8rem/1.75em Inter,sans-serif;text-align:center}
+nav.toc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px;box-shadow:var(--shadow);margin:1.8em 0}
+nav.toc h2{margin:0 0 .6em;font-size:1.15rem}
+nav.toc h2::before{display:none}
+nav.toc ol{counter-reset:t;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:4px 18px;margin:0}
+nav.toc ol>li{counter-increment:t;padding:0;margin:0}
+nav.toc ol>li::before{content:none}
+nav.toc a{display:block;padding:7px 10px;border-radius:10px;text-decoration:none;color:var(--fg);font-size:.95rem}
+nav.toc a::before{content:counter(t,decimal-leading-zero);color:var(--accent);font-weight:800;margin-right:.6em}
+nav.toc a:hover{background:var(--soft)}
+figure{margin:1.8em 0;padding:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);text-align:center}
+figcaption{color:var(--muted);font-size:.85rem;margin-top:6px}
+svg .ax{stroke:var(--muted);stroke-width:1}
+svg .cv{stroke:var(--accent);stroke-width:3.5;fill:none;stroke-linecap:round}
+svg .pt{fill:var(--accent2)}
+svg text{fill:var(--muted);font:12px Inter,system-ui,sans-serif}
+.scroll{overflow-x:auto;border-radius:14px;border:1px solid var(--line);box-shadow:var(--shadow);background:var(--card)}
+table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:560px}
+th,td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:var(--accent);color:#fff;font-weight:700}
+tbody tr:nth-child(even){background:var(--soft)}
+tbody tr:last-child td{border-bottom:0}
+#cheatsheet+ul,#mistakes+ul{background:var(--soft);border-radius:16px;padding:18px 22px 18px 26px;border-left:5px solid var(--accent)}
+#mistakes+ul{border-left-color:#f59e0b}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 18px;margin:10px 0;box-shadow:var(--shadow)}
+summary{cursor:pointer;font-weight:700;padding:12px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--accent);font-size:1.4rem;line-height:1}
+details[open] summary::after{content:"\2212"}
+details p{margin:0 0 14px;color:var(--muted)}
+.cta{margin-top:2.6em;padding:30px;border-radius:22px;color:#fff;background:linear-gradient(135deg,#4338ca,#7c3aed 60%,#06b6d4);box-shadow:var(--shadow)}
+.cta p{margin:.5em 0 1em}
+.btn{display:inline-block;background:#fff;color:#4338ca;font-weight:800;text-decoration:none;padding:10px 22px;border-radius:99px}
+.btn:hover{transform:translateY(-1px)}
+@media (max-width:520px){body{font-size:16.5px}.hero{padding-bottom:56px}}
+
+:root{--navbg:rgba(246,247,252,.88)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--navbg:rgba(14,17,32,.88)}}
+:root[data-theme="dark"]{--navbg:rgba(14,17,32,.88)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--navbg);backdrop-filter:blur(10px)}
+.in{max-width:1100px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+nav.site{position:sticky;top:env(safe-area-inset-top,0px);z-index:15;background:var(--navbg);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 0}
+.brand{font-weight:800;font-size:1.1rem;text-decoration:none;color:var(--fg)}
+.links{display:flex;align-items:center;gap:6px}
+.links a{text-decoration:none;color:var(--fg);padding:6px 12px;border-radius:99px;font-size:.92rem}
+.links a:hover{background:var(--soft)}
+.links a.pill{background:var(--accent);color:#fff;font-weight:700}
+.hero{padding-top:56px}
+.hero .by{margin:.8em 0 0;font-size:.9rem;opacity:.85}
+main{max-width:1100px}
+.crumbs{font-size:.85rem;color:var(--muted);margin-bottom:22px}
+.crumbs a{color:var(--muted);text-decoration:none}
+article{min-width:0;max-width:720px}
+article>p:first-of-type{font-size:1.15rem;color:var(--muted)}
+.layout{display:block}
+aside nav.toc{margin:0 0 28px}
+aside nav.toc ol{grid-template-columns:1fr}
+nav.toc a.on{background:var(--soft);color:var(--accent);font-weight:700}
+@media (min-width:980px){.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:48px}
+aside{position:sticky;top:calc(80px + env(safe-area-inset-top,0px));align-self:start;max-height:calc(100vh - 110px);overflow:auto}
+aside nav.toc{padding:16px}}
+.callout{background:var(--soft);border-left:5px solid var(--accent);border-radius:14px;padding:16px 20px;margin:1.6em 0}
+.callout .l{display:block;font-size:.74rem;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.callout p{margin:0}
+.callout ul{margin:.3em 0 0}
+.callout.warn{border-left-color:#f59e0b}
+.callout.warn .l{color:#d97706}
+.share{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:2.4em 0 1em;padding-top:1.4em;border-top:1px solid var(--line)}
+.share a,.share button{font:600 .88rem Inter,sans-serif;text-decoration:none;color:var(--fg);background:var(--card);border:1px solid var(--line);padding:7px 16px;border-radius:99px;cursor:pointer}
+.share a:hover,.share button:hover{border-color:var(--accent);color:var(--accent)}
+.author{display:flex;gap:16px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+.author p{margin:.2em 0 0;color:var(--muted);font-size:.93rem;line-height:1.6}
+.av{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.foot{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:.88rem}
+.foot .in{flex-wrap:wrap}
+.foot a{color:var(--muted)}
+.top{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;text-decoration:none;font-size:1.2rem;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s}
+.top.show{opacity:1;pointer-events:auto}
+@media (max-width:640px){.links a:not(.pill){display:none}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<nav class="site"><div class="in"><a class="brand" href="#">📈 DataLearn</a></div></div></nav>
+<header class="hero"><div class="wrap">
+<h1>Logistic Regression</h1>
+</div></header>
+<main>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="#">Home</a> › <a href="#">Blog</a> › Logistic Regression</nav>
+<div class="layout">
+<aside>
+<nav class="toc" aria-label="Table of contents">
+<h2>Table of Contents</h2>
+<ol>
+<li><a href="#what">What Is Logistic Regression?</a></li>
+<li><a href="#why-not-linear">Why Not Use Linear Regression?</a></li>
+<li><a href="#how">How Logistic Regression Works</a></li>
+<li><a href="#odds">Understanding the Odds Ratio</a></li>
+<li><a href="#types">Types of Logistic Regression</a></li>
+<li><a href="#assumptions">Key Assumptions</a></li>
+<li><a href="#use-cases">Common Use Cases</a></li>
+<li><a href="#example">A Real-World Example</a></li>
+<li><a href="#python">Logistic Regression in Python: 5 Steps</a></li>
+<li><a href="#coefficients">Reading Coefficients: A Worked Example</a></li>
+<li><a href="#tips">Tips for Better Models</a></li>
+<li><a href="#mistakes">Common Mistakes to Avoid</a></li>
+<li><a href="#compare">Logistic Regression vs Other Models</a></li>
+<li><a href="#pros-cons">Strengths and Limitations</a></li>
+<li><a href="#cheatsheet">Quick Cheat Sheet</a></li>
+<li><a href="#faq">FAQ</a></li>
+<li><a href="#conclusion">Conclusion</a></li>
+</ol>
+</nav>
+</aside>
+<article>
+
+<p>Will this customer cancel their subscription? Is this email spam? Does this patient have a high risk of disease? These are all yes-or-no questions, and linear regression handles them poorly. Logistic regression was built for them.</p>
+<p>It is one of the oldest and most trusted tools in data science, and it is often the first model professionals try on a new classification problem. In this guide, you will learn how it works, how to read its results, and how to build one in Python.</p>
+<div class="callout"><b class="l">Key takeaways</b>
+<ul><li>It predicts the probability of a yes/no outcome.</li><li>The sigmoid function keeps results between 0 and 1.</li><li>Odds ratios tell you how each feature changes the odds.</li><li>Judge it with precision, recall, and ROC-AUC, not accuracy alone.</li></ul></div>
+
+
+<h2 id="what">What Is Logistic Regression?</h2>
+<p>Logistic regression is a statistical method that predicts the probability of an outcome. Most often, the outcome has two possible results, such as pass or fail, buy or don’t buy. This setup is called <strong>binary classification</strong>.</p>
+<p>The model takes input features, such as age, income, or hours studied. It combines them into a score and converts that score into a probability between 0 and 1. If the probability passes a cutoff (commonly 0.5), the model predicts “yes.”</p>
+<p>Despite its name, it is a classification method, not a regression method for predicting numbers.</p>
+
+<h2 id="why-not-linear">Why Not Use Linear Regression?</h2>
+<p>Imagine drawing a straight line through data where every answer is 0 or 1. The line will eventually predict values like 1.4 or −0.3. Those are not valid probabilities.</p>
+<p>Linear regression also assumes errors behave in a way that binary outcomes break. The result is unreliable predictions near the edges of your data.</p>
+<p>Logistic regression fixes this by bending the line into an S-shaped curve that always stays between 0 and 1.</p>
+<figure>
+<svg viewBox="0 0 400 190" width="100%" role="img" aria-label="Logistic regression S-curve rising from 0 to 1 with data points at 0 and 1">
+<line class="ax" x1="40" y1="160" x2="380" y2="160"/><line class="ax" x1="40" y1="20" x2="40" y2="160"/>
+<path class="cv" d="M40 156 C120 154 140 150 170 120 C195 92 215 32 250 26 C300 24 340 24 380 24"/>
+<circle class="pt" cx="70" cy="156" r="4"/><circle class="pt" cx="100" cy="156" r="4"/><circle class="pt" cx="140" cy="156" r="4"/><circle class="pt" cx="190" cy="156" r="4"/>
+<circle class="pt" cx="230" cy="24" r="4"/><circle class="pt" cx="290" cy="24" r="4"/><circle class="pt" cx="330" cy="24" r="4"/><circle class="pt" cx="360" cy="24" r="4"/>
+<text x="10" y="164">0</text><text x="10" y="28">1</text><text x="150" y="182">input score (z)</text><text x="48" y="14">probability</text>
+</svg>
+<figcaption>The sigmoid curve turns any score into a probability between 0 and 1.</figcaption>
+</figure>
+
+<h2 id="how">How Logistic Regression Works</h2>
+<p>The model has two simple steps.</p>
+<h3>Step 1: Build a Linear Score</h3>
+<p>Like linear regression, it first calculates a weighted sum of your features:</p>
+<p><code>z = b0 + b1·x1 + b2·x2 + ...</code></p>
+<p>Here, <code>b0</code> is the intercept and each <code>b</code> is a coefficient the model learns from data.</p>
+<h3>Step 2: Apply the Sigmoid Function</h3>
+<p>The <strong>sigmoid function</strong> squeezes any number into the 0–1 range:</p>
+<p><code>p = 1 / (1 + e^(-z))</code></p>
+<p>A large positive <code>z</code> gives a probability near 1. A large negative <code>z</code> gives a probability near 0. A <code>z</code> of zero gives exactly 0.5.</p>
+<h3>How the Model Learns</h3>
+<p>The model finds the best coefficients using <strong>maximum likelihood estimation</strong>. In plain terms, it searches for the values that make your observed data most probable. Software handles this for you.</p>
+<div class="callout"><b class="l">📝 Note</b><p>You do not need to do this math by hand. Libraries like scikit-learn and statsmodels run it in one line.</p></div>
+
+<h2 id="odds">Understanding the Odds Ratio</h2>
+<p>This is where logistic regression becomes useful for decisions, not just predictions.</p>
+<p><strong>Odds</strong> compare the chance of something happening to the chance of it not happening. If the probability is 0.75, the odds are 3 to 1.</p>
+<p>Each coefficient connects to an <strong>odds ratio</strong>, found by calculating <code>e</code> raised to the coefficient.</p>
+<ul>
+<li>Odds ratio above 1: the feature raises the odds of the outcome.</li>
+<li>Odds ratio below 1: the feature lowers the odds.</li>
+<li>Odds ratio equal to 1: the feature has no effect.</li>
+</ul>
+<p><strong>Example:</strong> a coefficient of 0.7 gives an odds ratio of about 2.0. Each one-unit increase in that feature roughly doubles the odds, assuming other features stay constant.</p>
+<div class="callout"><b class="l">💡 Remember</b><p>An odds ratio is not a probability change. It describes how the odds shift, so a doubling of odds does not mean a doubling of probability.</p></div>
+
+<h2 id="types">Types of Logistic Regression</h2>
+<ul>
+<li><strong>Binary:</strong> two outcomes, such as spam or not spam.</li>
+<li><strong>Multinomial:</strong> three or more unordered categories, such as choosing a product type.</li>
+<li><strong>Ordinal:</strong> three or more ordered categories, such as ratings from “poor” to “excellent.”</li>
+</ul>
+
+<h2 id="assumptions">Key Assumptions of Logistic Regression</h2>
+<p>The model works best when a few conditions hold. Check them before you trust the results.</p>
+<ol>
+<li><strong>Binary (or categorical) outcome.</strong> The target must be a category, not a continuous number.</li>
+<li><strong>Independent observations.</strong> Each row should not depend on another, so avoid repeated measures of the same person without special handling.</li>
+<li><strong>Little multicollinearity.</strong> Features should not be near-copies of each other.</li>
+<li><strong>Linearity in the log-odds.</strong> Each numeric feature should relate to the log-odds in a roughly straight-line way.</li>
+<li><strong>Enough data.</strong> A common rule of thumb is at least 10 events per feature. Treat it as a guide, not a law.</li>
+</ol>
+<p>Unlike linear regression, it does <em>not</em> require normally distributed features or equal variance of errors.</p>
+
+<h2 id="use-cases">Common Use Cases</h2>
+<ul>
+<li><strong>Healthcare:</strong> predicting disease risk from age, blood pressure, and lab results.</li>
+<li><strong>Finance:</strong> credit scoring and fraud detection.</li>
+<li><strong>Marketing:</strong> predicting who will click, buy, or churn.</li>
+<li><strong>Email and text:</strong> spam filtering.</li>
+<li><strong>HR:</strong> estimating employee attrition risk.</li>
+<li><strong>Education:</strong> predicting pass or fail from study habits.</li>
+<li><strong>Manufacturing:</strong> flagging parts likely to fail quality checks.</li>
+</ul>
+
+<h2 id="example">A Real-World Example</h2>
+<p>Think of a bank deciding whether to approve a small loan. Years ago, a friend of mine in credit analysis explained it to me like this: “A good model is like a seasoned loan officer who has seen ten thousand applications. It doesn’t guess. It weighs the evidence.”</p>
+<p>Here is how that works in practice:</p>
+<ul>
+<li><strong>Outcome:</strong> loan repaid (1) or defaulted (0).</li>
+<li><strong>Features:</strong> income, existing debt, credit history length, employment status.</li>
+<li><strong>Result:</strong> the model gives each applicant a repayment probability, such as 0.88.</li>
+</ul>
+<p>The bank can then set its own cutoff. A cautious lender might approve only above 0.90. A growth-focused lender might accept 0.75.</p>
+<p>Logistic regression is also widely used in medical research, marketing, fraud detection, and survey analysis. Exact adoption figures vary by source, so verify any statistics before citing them.</p>
+
+<h2 id="python">Logistic Regression in Python: 5 Steps</h2>
+<p>Python’s scikit-learn library makes this quick.</p>
+<ol>
+<li><strong>Load your data</strong> and choose your features and target column.</li>
+<li><strong>Split the data</strong> into training and test sets (for example, 80/20).</li>
+<li><strong>Scale numeric features</strong> if they differ greatly in size.</li>
+<li><strong>Fit the model</strong> on the training data.</li>
+<li><strong>Evaluate</strong> it on the test data.</li>
+</ol>
+<pre><code>from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import classification_report
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+model = LogisticRegression(max_iter=1000)
+model.fit(X_train, y_train)
+
+predictions = model.predict(X_test)
+print(classification_report(y_test, predictions))</code></pre>
+<h3>How to Judge Your Results</h3>
+<p>Accuracy alone can mislead, especially when one outcome is rare. Check these metrics too:</p>
+<ul>
+<li><strong>Precision:</strong> of predicted positives, how many were correct?</li>
+<li><strong>Recall:</strong> of actual positives, how many did you catch?</li>
+<li><strong>F1 score:</strong> a balance of precision and recall.</li>
+<li><strong>ROC-AUC:</strong> how well the model separates the two classes.</li>
+</ul>
+
+<h2 id="coefficients">Reading Coefficients: A Worked Example</h2>
+<p>Suppose a model predicts exam success from hours studied. It learns an intercept of −4 and a coefficient of 0.8 for hours.</p>
+<ol>
+<li>A student studies 6 hours: <code>z = -4 + 0.8 × 6 = 0.8</code></li>
+<li>Apply the sigmoid: <code>p = 1 / (1 + e^-0.8) ≈ 0.69</code></li>
+<li>The model predicts a 69% chance of passing.</li>
+</ol>
+<p>With 3 hours, <code>z = -1.6</code> and the probability drops to about 17%. The odds ratio for one extra hour is <code>e^0.8 ≈ 2.2</code>, so each added hour more than doubles the odds of passing.</p>
+<h3>Get Odds Ratios in Python</h3>
+<pre><code>import numpy as np
+
+odds_ratios = np.exp(model.coef_[0])
+for name, value in zip(feature_names, odds_ratios):
+    print(f"{name}: {value:.2f}")</code></pre>
+<p>If you scaled your features, the odds ratio refers to a one-standard-deviation change, not one raw unit.</p>
+
+<h2 id="tips">Tips for Better Models</h2>
+<ul>
+<li><strong>Check class balance.</strong> If 95% of your data is one class, consider resampling or class weights.</li>
+<li><strong>Remove highly correlated features.</strong> Multicollinearity makes coefficients unstable.</li>
+<li><strong>Scale your features,</strong> especially when using regularization.</li>
+<li><strong>Use regularization.</strong> L1 and L2 penalties reduce overfitting. In scikit-learn, the <code>C</code> parameter controls strength.</li>
+<li><strong>Tune the threshold.</strong> The default 0.5 is not always best. Match it to the cost of each type of error.</li>
+<li><strong>Start simple.</strong> Use logistic regression as a baseline before trying complex models.</li>
+</ul>
+<div class="callout warn"><b class="l">⚠️ Watch out</b><p>Always split your data before scaling or tuning. Doing it afterward leaks test information into training and inflates your scores.</p></div>
+
+<h2 id="mistakes">Common Mistakes to Avoid</h2>
+<ul>
+<li><strong>Trusting accuracy on imbalanced data.</strong> A model that always says “no” can score 95% if 95% of cases are “no.”</li>
+<li><strong>Data leakage.</strong> Scaling or selecting features before the train-test split lets test information leak in.</li>
+<li><strong>Ignoring categorical encoding.</strong> Convert categories with one-hot encoding rather than numbering them 1, 2, 3.</li>
+<li><strong>Reading coefficients as probabilities.</strong> They change log-odds, not probability directly.</li>
+<li><strong>Skipping calibration checks.</strong> If you rely on predicted probabilities, confirm that “70%” really means about 70%.</li>
+<li><strong>Never testing on new data.</strong> Use cross-validation for a more reliable estimate.</li>
+</ul>
+
+<h2 id="compare">Logistic Regression vs Other Models</h2>
+<div class="scroll">
+<table>
+<thead><tr><th>Model</th><th>Best for</th><th>Interpretability</th><th>Handles non-linear data</th></tr></thead>
+<tbody>
+<tr><td>Logistic regression</td><td>Fast baselines, explainable decisions</td><td>High</td><td>Only with feature engineering</td></tr>
+<tr><td>Decision tree</td><td>Simple rules, mixed data types</td><td>High</td><td>Yes</td></tr>
+<tr><td>Random forest</td><td>Accuracy on tabular data</td><td>Medium</td><td>Yes</td></tr>
+<tr><td>Support vector machine</td><td>Smaller, high-dimensional data</td><td>Low</td><td>Yes, with kernels</td></tr>
+<tr><td>Neural network</td><td>Images, text, very large data</td><td>Low</td><td>Yes</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="pros-cons">Strengths and Limitations</h2>
+<h3>Strengths</h3>
+<ul>
+<li>Fast to train and easy to explain</li>
+<li>Gives probabilities, not just labels</li>
+<li>Works well on small and medium datasets</li>
+<li>Coefficients are interpretable</li>
+</ul>
+<h3>Limitations</h3>
+<ul>
+<li>Assumes a linear relationship between features and the log-odds</li>
+<li>Struggles with complex, non-linear patterns unless you engineer features</li>
+<li>Sensitive to outliers and correlated predictors</li>
+</ul>
+
+<h2 id="cheatsheet">Quick Cheat Sheet</h2>
+<ul>
+<li>Use it for yes/no outcomes and when you need explainable results.</li>
+<li>Sigmoid: turns any score into a probability from 0 to 1.</li>
+<li>Odds ratio: <code>e^coefficient</code>. Above 1 raises odds, below 1 lowers them.</li>
+<li>Default threshold is 0.5. Adjust it to match the cost of mistakes.</li>
+<li>Judge with precision, recall, F1, and ROC-AUC, not accuracy alone.</li>
+<li>Scale features, regularize, and check class balance.</li>
+</ul>
+
+<h2 id="faq">FAQ</h2>
+<details><summary>Is logistic regression machine learning or statistics?</summary><p>Both. It started in statistics and is now a core machine learning algorithm.</p></details>
+<details><summary>What is the difference between linear and logistic regression?</summary><p>Linear regression predicts continuous numbers. Logistic regression predicts the probability of a category.</p></details>
+<details><summary>Can logistic regression handle more than two classes?</summary><p>Yes. Multinomial and ordinal versions handle three or more outcomes.</p></details>
+<details><summary>What is a good accuracy for a logistic regression model?</summary><p>It depends on your problem. Compare against a simple baseline and look at precision, recall, and ROC-AUC too.</p></details>
+<details><summary>When should I avoid logistic regression?</summary><p>Avoid it when relationships are strongly non-linear and you cannot engineer features to capture them. Tree-based models may fit better there.</p></details>
+
+<details><summary>Do I need to scale features for logistic regression?</summary><p>Not strictly, but it helps convergence and is important when you use regularization. It also makes coefficients easier to compare.</p></details>
+<details><summary>What is regularization in logistic regression?</summary><p>It adds a penalty on large coefficients to reduce overfitting. L1 can shrink some coefficients to zero, while L2 shrinks them smoothly.</p></details>
+<details><summary>What is the cost function used?</summary><p>Log loss, also called binary cross-entropy. It penalizes confident wrong predictions heavily.</p></details>
+<details><summary>How do I handle missing values?</summary><p>Fill them in (for example, with the median) or drop affected rows. Do this inside your training pipeline to avoid data leakage.</p></details>
+<details><summary>Is logistic regression good for beginners?</summary><p>Yes. It is simple, fast, and teaches core ideas like probabilities, thresholds, and evaluation metrics.</p></details>
+
+<h2 id="conclusion">Conclusion</h2>
+<p>Logistic regression predicts the probability of an outcome using a simple S-shaped curve. It is fast, explainable, and a strong first model for yes-or-no problems. Learn to read the odds ratio and tune your threshold, and you will get more out of it than raw accuracy suggests.</p>
+
+<div class="cta">
+<strong>Have you used logistic regression in a project? Share your experience in the comments.</strong>
+<p>Subscribe to the newsletter for more practical data science guides, and share this post with a colleague who is just starting out.</p>
+<a class="btn" href="#">Subscribe now</a>
+</div>
+<section class="share" aria-label="Share this post"><strong>Share this guide:</strong>
+<a id="sx" href="#" target="_blank" rel="noopener">X</a><a id="sl" href="#" target="_blank" rel="noopener">LinkedIn</a><button id="sc" type="button">Copy link</button></section>
+<section class="author"><div class="av">YN</div><div><strong> </strong><p>Data science writer. Replace this with a short bio, your experience, and a link to your profile.</p></div></section>
+</article>
+</div>
+</main>
+<footer class="foot"><div class="in"><span>📈 DataLearn · © 2026 All rights reserved.</span><span><a href="#">Privacy</a> · <a href="#">Contact</a> · <a href="#">Newsletter</a></span></div></footer>
+<a class="top" href="#" aria-label="Back to top">↑</a>
+<script>
+addEventListener("scroll",function(){var d=document.documentElement,h=d.scrollHeight-d.clientHeight;document.getElementById("bar").style.width=(h>0?d.scrollTop/h*100:0)+"%"},{passive:true});
+</script>
+<script>
+(function(){
+var u=encodeURIComponent(location.href),t=encodeURIComponent(document.title);
+document.getElementById("sx").href="https://twitter.com/intent/tweet?url="+u+"&text="+t;
+document.getElementById("sl").href="https://www.linkedin.com/sharing/share-offsite/?url="+u;
+var c=document.getElementById("sc");c.onclick=function(){if(navigator.clipboard){navigator.clipboard.writeText(location.href).then(function(){c.textContent="Copied!"})}};
+var top=document.querySelector(".top");
+addEventListener("scroll",function(){top.classList.toggle("show",scrollY>600)},{passive:true});
+var links={};document.querySelectorAll("nav.toc a").forEach(function(a){links[a.getAttribute("href").slice(1)]=a});
+if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){for(var k in links)links[k].classList.remove("on");if(links[e.target.id])links[e.target.id].classList.add("on")}})},{rootMargin:"-20% 0px -70% 0px"});
+document.querySelectorAll("h2[id]").forEach(function(h){io.observe(h)})}
+})();
+</script>
+</body>
+</html>
